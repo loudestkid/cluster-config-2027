@@ -1,0 +1,4 @@
+Version: 5.0.0
+Commit: 6492478d372943055220dbc4634c974552ac6399
+Platform: linux/amd64
+Built at: 2026-11-26T19:59:30Z
