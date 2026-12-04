@@ -1,0 +1,45 @@
+---
+# yaml-language-server: $schema=https://truecharts.org/schemas/helm-release/32.9.0.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: recipes
+  namespace: recipes
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: grav
+      version: 18.0.3
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    TZ: America/Chicago
+    credentials:
+      cloudflare:
+        accessKey: ${VOLSYNC_ACCESS_KEY}
+        bucket: ${VOLSYNC_BUCKET_NAME}
+        encrKey: ${RECIPES_CONFIG_ENCRYPTION_KEY}
+        path: ""
+        secretKey: ${VOLSYNC_SECRET_KEY}
+        type: s3
+        url: ${VOLSYNC_S3_URL}
+    route:
+      main:
+        enabled: true
+        gateway: envoy-external
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - ${RECIPES_DNS_PREFIX}${DOMAIN_0}
+    persistence:
+      config:
+        volsync:
+          - name: recipes-config-2025
+            type: restic
+            credentials: cloudflare
+            dest:
+              enabled: true
+            src:
+              enabled: true

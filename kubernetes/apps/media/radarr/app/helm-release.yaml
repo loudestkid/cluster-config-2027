@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://truecharts.org/schemas/helm-release/32.9.0.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: radarr
+  namespace: radarr
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: radarr
+      version: 30.1.1
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    TZ: America/Chicago
+    credentials:
+      cloudflare:
+        accessKey: ${VOLSYNC_ACCESS_KEY}
+        bucket: ${VOLSYNC_BUCKET_NAME}
+        encrKey: ${RADARR_CONFIG_ENCRYPTION_KEY}
+        path: ""
+        secretKey: ${VOLSYNC_SECRET_KEY}
+        type: s3
+        url: ${VOLSYNC_S3_URL}
+    metrics:
+      main:
+        enabled: false
+    route:
+      main:
+        enabled: true
+        gateway: envoy-external
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - ${RADARR_DNS_PREFIX}${DOMAIN_0}
+        integrations:
+          envoy:
+            enabled: true
+            auth:
+              type: authelia
+              internalHost: authelia.authelia.svc.cluster.local:9091
+    persistence:
+      config:
+        volsync:
+          - name: radarr-config
+            type: restic
+            credentials: cloudflare
+            dest:
+              enabled: true
+            src:
+              enabled: true
+      media:
+        enabled: true
+        type: nfs
+        server: ${TRUENAS_IP}
+        path: ${MEDIA_PATH}
+        mountPath: /media
+    service:
+      main:
+        # Previously LoadBalancer with ${RADARR_IP} (192.168.1.153) — switched to ClusterIP behind Envoy Gateway
+        type: ClusterIP
+        ports:
+          main:
+            port: 7878

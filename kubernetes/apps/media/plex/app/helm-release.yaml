@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://truecharts.org/schemas/helm-release/32.9.0.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: plex
+  namespace: plex
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: plex
+      version: 24.0.2
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    TZ: America/Chicago
+    credentials:
+      cloudflare:
+        accessKey: ${VOLSYNC_ACCESS_KEY}
+        bucket: ${VOLSYNC_BUCKET_NAME}
+        encrKey: ${PLEX_CONFIG_ENCRYPTION_KEY}
+        path: ""
+        secretKey: ${VOLSYNC_SECRET_KEY}
+        type: s3
+        url: ${VOLSYNC_S3_URL}
+    plex:
+      additionalAdvertiseURL: "https://${PLEX_IP}:32400"
+      disableGDM: true
+      requireHTTPS: false
+      serverIP: ${PLEX_IP}
+    persistence:
+      config:
+        size: 256Gi
+        volsync:
+          - name: plex-config-2025
+            type: restic
+            credentials: cloudflare
+            dest:
+              enabled: true
+            src:
+              enabled: true
+              cacheCapacity: 25Gi
+      media:
+        enabled: true
+        type: nfs
+        server: ${TRUENAS_IP}
+        path: ${MEDIA_PATH}
+        mountPath: /media
+    resources:
+      limits:
+        cpu: 4000m
+        memory: 24Gi
+      requests:
+        cpu: 500m
+        memory: 2000Mi
+    service:
+      main:
+        type: LoadBalancer
+        loadBalancerIP: ${PLEX_IP}
+        externalTrafficPolicy: Local
+        integrations:
+          metallb:
+            enabled: true
+        ports:
+          main:
+            port: 32400
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                ALLOWED_NETWORKS: 172.16.0.0/12,10.0.0.0/8,192.168.1.0/24
+                PLEX_CLAIM_TOKEN: ${PLEX_CLAIM_TOKEN}

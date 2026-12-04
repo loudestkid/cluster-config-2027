@@ -15,8 +15,8 @@ Each session file is designed to be executed in a fresh AI assistant session wit
 | 1 | [01-backup-audit.md](./01-backup-audit.md) | Audit live cluster backups (VolSync R2 + CNPG PG 16) and Cloudflare Tunnel routes | [x] |
 | 2 | [02-cluster-init-and-talos.md](./02-cluster-init-and-talos.md) | Migrate secrets, complete second `clustertool init`, add Deploy Key, tune Talos & system stack | [x] |
 | 3 | [03-port-networking-and-auth.md](./03-port-networking-and-auth.md) | Port `authelia`, `lldap`, and `cloudflared` to Common-2026 & Envoy Gateway (+ `ReferenceGrant`) | [x] |
-| 4 | [04-port-media-stack.md](./04-port-media-stack.md) | Port `generic-device-plugin`, `plex`, `qbt`, `jackett`, `sonarr`, `radarr`, `kavita` | [ ] |
-| 5 | [05-port-sites-and-apps.md](./05-port-sites-and-apps.md) | Port `recipes`, `wedding`, `filebrowser`; run `genks`, `genconfig`, `encrypt`, push | [ ] |
+| 4 | [04-port-media-stack.md](./04-port-media-stack.md) | Port `generic-device-plugin`, `plex`, `qbt`, `jackett`, `sonarr`, `radarr`, `kavita` | [x] |
+| 5 | [05-port-sites-and-apps.md](./05-port-sites-and-apps.md) | Port `recipes`, `wedding`, `filebrowser`; run `genks`, `genconfig`, `encrypt`, push | [x] |
 | 6 | [06-cutover-and-bootstrap.md](./06-cutover-and-bootstrap.md) | Final backups, TrueNAS VM backup & ZFS snapshot, wipe/boot Talos 1.14, `talos apply`, restore | [ ] |
 | 7 | [07-post-restore-verification-and-pg18.md](./07-post-restore-verification-and-pg18.md) | Verify all apps, switch CNPG to `standalone`, upgrade PostgreSQL `16 → 18`, finalize repo | [ ] |
 
@@ -73,12 +73,12 @@ Keep these values identical to `truecharts-config-2025` until Session 7 is compl
 | `lldap` | `networking/lldap` | `lldap` | `lldap` | `lldap-config-2025` | PG 16 | HTTP `ClusterIP`, LDAP `LB` | **Internal** Envoy + Authelia |
 | `cloudflared` | `networking/cloudflared` | `cloudflared` | `cloudflared` | None (stateless) | — | Disabled | None |
 | `generic-device-plugin` | `system/generic-device-plugin` | `generic-device-plugin` | `generic-device-plugin` | None (DaemonSet for `/dev/net/tun`) | — | None | None |
-| `plex` | `media/plex` | `media` | `plex` | `plex-config-2025` (256Gi PVC, 25Gi cache) | — | `LoadBalancer` (`${PLEX_IP}`) | None (direct LB + NFS) |
+| `plex` | `media/plex` | `plex` | `plex` | `plex-config-2025` (256Gi PVC, 25Gi cache) | — | `LoadBalancer` (`${PLEX_IP}`) | None (direct LB + NFS) |
 | `qbittorrent-main` | `media/qbt` | `qbittorrent-main` | `qbittorrent` | `qbt-config-2025` (128Gi PVC) | — | `ClusterIP` *(was LB)* | External Envoy + Authelia + Gluetun VPN |
 | `jackett` | `media/jackett` | `jackett` | `jackett` | `jackett-config-2025` | — | `ClusterIP` *(was LB)* | **Internal** Envoy + Authelia |
 | `sonarr` | `media/sonarr` | `sonarr` | `sonarr` | `sonarr-config-2025` | — | `ClusterIP` *(was LB)* | External Envoy + Authelia |
 | `radarr` | `media/radarr` | `radarr` | `radarr` | `radarr-config` | — | `ClusterIP` *(was LB)* | External Envoy + Authelia |
 | `kavita` | `media/kavita` | `kavita` | `kavita` | `kavita-config-2025` | — | `ClusterIP` | External Envoy (no auth) |
-| `recipes` | `sites/recipes` | `sites` | `grav` | `recipes-config-2025` | — | `ClusterIP` | External Envoy (no auth) |
-| `wedding` | `sites/wedding` | `sites` | `grav` | `wedding-config-2025` | — | `ClusterIP` | External Envoy (no auth) + NFS |
+| `recipes` | `sites/recipes` | `recipes` | `grav` | `recipes-config-2025` | — | `ClusterIP` | External Envoy (no auth) |
+| `wedding` | `sites/wedding` | `wedding` | `grav` | `wedding-config-2025` | — | `ClusterIP` | External Envoy (no auth) + NFS |
 | `filebrowser` | `other/filebrowser` | `filebrowser` | `filebrowser` | `filebrowser-config`, `filebrowser-database` | — | `ClusterIP` | External Envoy + Authelia + NFS |

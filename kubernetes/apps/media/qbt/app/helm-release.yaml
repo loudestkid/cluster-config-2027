@@ -1,0 +1,108 @@
+---
+# yaml-language-server: $schema=https://truecharts.org/schemas/helm-release/32.9.0.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: qbittorrent-main
+  namespace: qbittorrent-main
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: qbittorrent
+      version: 27.0.1
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    TZ: America/Chicago
+    addons:
+      gluetun:
+        enabled: true
+        container:
+          resources:
+            excludeExtra: false
+            limits:
+              truecharts.org/tun: 1
+          env:
+            VPN_SERVICE_PROVIDER: protonvpn
+            VPN_TYPE: wireguard
+            WIREGUARD_PRIVATE_KEY: ${VPN_WIREGUARD_PRIVATE_KEY}
+            SERVER_COUNTRIES: Netherlands
+            PORT_FORWARD_ONLY: "on"
+            VPN_PORT_FORWARDING: "on"
+            FIREWALL_INPUT_PORTS: "10095,8000"
+            FIREWALL: "on"
+            FIREWALL_OUTBOUND_SUBNETS: "${QBT_EXCLUDED_NETWORKS_01},${QBT_EXCLUDED_NETWORKS_02}"
+    configmap:
+      gluetun-auth-config:
+        enabled: true
+        data:
+          config.toml: |
+            [[roles]]
+            name = "qbittorrent"
+            routes = ["GET /v1/vpn/status","GET /v1/publicip/ip","GET /v1/portforward","GET /v1/openvpn/portforwarded"]
+            auth = "none"
+    credentials:
+      cloudflare:
+        accessKey: ${VOLSYNC_ACCESS_KEY}
+        bucket: ${VOLSYNC_BUCKET_NAME}
+        encrKey: ${QBT_CONFIG_ENCRYPTION_KEY}
+        path: ""
+        secretKey: ${VOLSYNC_SECRET_KEY}
+        type: s3
+        url: ${VOLSYNC_S3_URL}
+    route:
+      main:
+        enabled: true
+        gateway: envoy-external
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - ${QBT_DNS_PREFIX}${DOMAIN_0}
+        integrations:
+          envoy:
+            enabled: true
+            auth:
+              type: authelia
+              internalHost: authelia.authelia.svc.cluster.local:9091
+    persistence:
+      config:
+        size: 128Gi
+        volsync:
+          - name: qbt-config-2025
+            type: restic
+            credentials: cloudflare
+            dest:
+              enabled: true
+            src:
+              enabled: true
+      media:
+        enabled: true
+        type: nfs
+        server: ${TRUENAS_IP}
+        path: ${MEDIA_PATH}
+        mountPath: /media
+      gluetun-auth-config:
+        enabled: true
+        type: configmap
+        objectName: gluetun-auth-config
+        mountPath: /gluetun/auth/config.toml
+        subPath: config.toml
+        readOnly: true
+        targetSelectAll: true
+    qbitportforward:
+      enabled: true
+      QBT_USERNAME: ${QBT_USERNAME}
+      QBT_PASSWORD: ${QBT_PASSWORD}
+    service:
+      main:
+        # Previously LoadBalancer with ${QBT_IP} (192.168.1.150) — switched to ClusterIP behind Envoy Gateway
+        type: ClusterIP
+        ports:
+          main:
+            port: 10095
+      torrent:
+        ports:
+          torrent:
+            port: 51820
