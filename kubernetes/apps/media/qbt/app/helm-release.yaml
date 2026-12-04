@@ -17,6 +17,11 @@ spec:
         namespace: flux-system
   values:
     TZ: America/Chicago
+    # Temporary override: containerforge/gluetun:3.41.3 panics in pprof.New on startup
+    gluetunImage:
+      repository: docker.io/qmcgaw/gluetun
+      tag: v3.40.0
+      pullPolicy: IfNotPresent
     addons:
       gluetun:
         enabled: true
