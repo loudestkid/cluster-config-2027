@@ -41,5 +41,9 @@ spec:
             credentials: cloudflare
             dest:
               enabled: true
+              moverSecurityContext:
+                runAsUser: 568
+                runAsGroup: 568
+                fsGroup: 568
             src:
               enabled: true
