@@ -1,0 +1,119 @@
+---
+# yaml-language-server: $schema=https://truecharts.org/schemas/helm-release/32.9.0.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: lldap
+  namespace: lldap
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: lldap
+      version: 11.0.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    TZ: America/Chicago
+    lldap:
+      jwtSecret: ${LLDAP_JWT_SECRET}
+    credentials:
+      cloudflare:
+        accessKey: ${VOLSYNC_ACCESS_KEY}
+        bucket: ${VOLSYNC_BUCKET_NAME}
+        encrKey: ${LLDAP_CONFIG_ENCRYPTION_KEY}
+        path: ""
+        secretKey: ${VOLSYNC_SECRET_KEY}
+        type: s3
+        url: ${VOLSYNC_S3_URL}
+    dependencies:
+      postgresql:
+        enabled: true
+        depconfig:
+          postgresqlUsername: lldap
+          postgresqlDatabase: lldap
+          password: ${LLDAP_CNPG_PASSWORD}
+        operator:
+          pgVersion: 16 # Pin to PG 16 for initial recovery; remove in Session 7 to upgrade to PG 18
+          mode: recovery
+          cluster:
+            instances: 1
+            singleNode: true
+          monitoring:
+            disableDefaultQueries: false
+            enablePodMonitor: true
+          recovery:
+            method: object_store
+            credentials: cloudflare
+            revision: "2"
+          backups:
+            enabled: true
+            credentials: cloudflare
+            revision: "3"
+    route:
+      main:
+        enabled: true
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - ${LLDAP_DNS_PREFIX}${DOMAIN_0}
+        integrations:
+          envoy:
+            enabled: true
+            auth:
+              type: authelia
+              internalHost: authelia.authelia.svc.cluster.local:9091
+    persistence:
+      data:
+        volsync:
+          - name: lldap-config-2025
+            type: restic
+            credentials: cloudflare
+            dest:
+              enabled: true
+            src:
+              enabled: true
+    service:
+      main:
+        type: ClusterIP
+        ports:
+          main:
+            port: 17170
+      ldap:
+        enabled: true
+        type: LoadBalancer
+        loadBalancerIP: ${LLDAP_IP}
+        externalTrafficPolicy: Local
+        integrations:
+          metallb:
+            enabled: true
+        ports:
+          ldap:
+            enabled: true
+            port: 3890
+    secret:
+      env-secrets:
+        enabled: true
+        data:
+          LLDAP_LDAP_USER_PASS: ${LLDAP_USER_PASSWORD}
+          LLDAP_SMTP_OPTIONS__PASSWORD: ${LLDAP_SMTP_PASSWORD}
+    workload:
+      main:
+        replicas: 1
+        podSpec:
+          containers:
+            main:
+              env:
+                LLDAP_HTTP_URL: ${LLDAP_HTTP_URL}
+                LLDAP_LDAP_BASE_DN: ${LLDAP_BASE_DN}
+                LLDAP_LDAP_USER_DN: ${LLDAP_USER_DN}
+                LLDAP_LDAP_USER_EMAIL: ${LLDAP_USER_EMAIL}
+                LLDAP_SMTP_OPTIONS__ENABLE_PASSWORD_RESET: true
+                LLDAP_SMTP_OPTIONS__FROM: ${LLDAP_SMTP_EMAIL_DETAILS}
+                LLDAP_SMTP_OPTIONS__REPLY_TO: ${LLDAP_SMTP_EMAIL_DETAILS}
+                LLDAP_SMTP_OPTIONS__SERVER: ${LLDAP_SMTP_SERVER_URL}
+                LLDAP_SMTP_OPTIONS__SMTP_ENCRYPTION: ${LLDAP_SMTP_ENCRYPTION}
+                LLDAP_SMTP_OPTIONS__USER: ${LLDAP_SMTP_USERNAME}
+                LLDAP_key_file: ${LLDAP_KEY_FILE}

@@ -200,8 +200,8 @@ For each of `authelia`, `lldap`, and `cloudflared`:
 ---
 
 ## Exit Criteria
-- [ ] `authelia`, `lldap`, and `cloudflared` manifests authored cleanly for Common-2026 + Envoy Gateway.
-- [ ] `ReferenceGrant` created in `authelia` namespace.
-- [ ] `authelia` switched to `ClusterIP` with in-place comment recording previous `${AUTHELIA_IP}`.
-- [ ] All 3 charts pass JSON schema validation and offline `helm template` rendering with zero errors.
-- [ ] Mark Session 3 complete in [`README.md`](./README.md).
+- [x] `authelia`, `lldap`, and `cloudflared` manifests authored cleanly for Common-2026 + Envoy Gateway.
+- [x] `ReferenceGrant` created in `authelia` namespace.
+- [x] `authelia` switched to `ClusterIP` with in-place comment recording previous `${AUTHELIA_IP}`.
+- [x] All 3 charts pass JSON schema validation and offline `helm template` rendering with zero errors.
+- [x] Mark Session 3 complete in [`README.md`](./README.md).

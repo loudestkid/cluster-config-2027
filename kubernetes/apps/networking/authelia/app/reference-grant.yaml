@@ -1,0 +1,29 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-envoy-securitypolicy-to-authelia
+  namespace: authelia
+spec:
+  from:
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: lldap
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: filebrowser
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: qbittorrent-main
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: jackett
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: sonarr
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: radarr
+  to:
+    - group: ""
+      kind: Service
+      name: authelia

@@ -14,7 +14,7 @@ Each session file is designed to be executed in a fresh AI assistant session wit
 | :--- | :--- | :--- | :---: |
 | 1 | [01-backup-audit.md](./01-backup-audit.md) | Audit live cluster backups (VolSync R2 + CNPG PG 16) and Cloudflare Tunnel routes | [x] |
 | 2 | [02-cluster-init-and-talos.md](./02-cluster-init-and-talos.md) | Migrate secrets, complete second `clustertool init`, add Deploy Key, tune Talos & system stack | [x] |
-| 3 | [03-port-networking-and-auth.md](./03-port-networking-and-auth.md) | Port `authelia`, `lldap`, and `cloudflared` to Common-2026 & Envoy Gateway (+ `ReferenceGrant`) | [ ] |
+| 3 | [03-port-networking-and-auth.md](./03-port-networking-and-auth.md) | Port `authelia`, `lldap`, and `cloudflared` to Common-2026 & Envoy Gateway (+ `ReferenceGrant`) | [x] |
 | 4 | [04-port-media-stack.md](./04-port-media-stack.md) | Port `generic-device-plugin`, `plex`, `qbt`, `jackett`, `sonarr`, `radarr`, `kavita` | [ ] |
 | 5 | [05-port-sites-and-apps.md](./05-port-sites-and-apps.md) | Port `recipes`, `wedding`, `filebrowser`; run `genks`, `genconfig`, `encrypt`, push | [ ] |
 | 6 | [06-cutover-and-bootstrap.md](./06-cutover-and-bootstrap.md) | Final backups, TrueNAS VM backup & ZFS snapshot, wipe/boot Talos 1.14, `talos apply`, restore | [ ] |
