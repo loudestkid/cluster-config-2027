@@ -1,0 +1,19 @@
+stores:
+  yaml:
+    indent: 2
+creation_rules:
+  - path_regex: ^kubernetes/.*\.(secret|sops)\.ya?ml$
+    encrypted_regex: "^(data|stringData)$"
+    mac_only_encrypted: true
+    age: age1m7l62chpfenzrmysqmls5v2puymw0663j0836fgph4t67d64fsaq0j0znz
+  - path_regex: ^talos/secrets\.sops\.ya?ml$
+    age: age1m7l62chpfenzrmysqmls5v2puymw0663j0836fgph4t67d64fsaq0j0znz
+# Compatibility with previous version of clustertool:
+  - path_regex: ^clusters.*kubernetes.*values.ya?ml$
+    encrypted_regex: "((?i)(displayname|email|pass|ca|id|bootstraptoken|secretboxencryptionsecret|secrets|password|cert|secret($|[^N])|key|token|^data$|^stringData))"
+    age: age1m7l62chpfenzrmysqmls5v2puymw0663j0836fgph4t67d64fsaq0j0znz    
+  - path_regex: (^|/)clusterenv\.yaml$
+    age: age1m7l62chpfenzrmysqmls5v2puymw0663j0836fgph4t67d64fsaq0j0znz
+  - path_regex: (^|/)talsecret\.ya?ml$
+    age: age1m7l62chpfenzrmysqmls5v2puymw0663j0836fgph4t67d64fsaq0j0znz    
+

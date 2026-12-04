@@ -1,1 +1,8 @@
-_clustertool_*/clustertool
+age.agekey
+clustertool
+clustertool.exe
+_clustertool_*/
+ssh-public-key.txt
+*.ignore*
+__pycache__/
+*.pyc
