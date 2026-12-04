@@ -47,7 +47,7 @@ spec:
           config.toml: |
             [[roles]]
             name = "qbittorrent"
-            routes = ["GET /v1/vpn/status","GET /v1/publicip/ip","GET /v1/portforward","GET /v1/openvpn/portforwarded"]
+            routes = ["GET /v1/vpn/status","GET /v1/publicip/ip","GET /v1/openvpn/portforwarded"]
             auth = "none"
     credentials:
       cloudflare:
@@ -100,6 +100,15 @@ spec:
       enabled: true
       QBT_USERNAME: ${QBT_USERNAME}
       QBT_PASSWORD: ${QBT_PASSWORD}
+    workload:
+      qbitportforward:
+        podSpec:
+          containers:
+            qbitportforward:
+              command:
+                - /bin/sh
+                - -c
+                - sed 's|/v1/portforward|/v1/openvpn/portforwarded|g' /usr/src/app/main.sh | /bin/sh
     service:
       main:
         # Previously LoadBalancer with ${QBT_IP} (192.168.1.150) — switched to ClusterIP behind Envoy Gateway
