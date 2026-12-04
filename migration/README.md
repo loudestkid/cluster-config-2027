@@ -17,7 +17,7 @@ Each session file is designed to be executed in a fresh AI assistant session wit
 | 3 | [03-port-networking-and-auth.md](./03-port-networking-and-auth.md) | Port `authelia`, `lldap`, and `cloudflared` to Common-2026 & Envoy Gateway (+ `ReferenceGrant`) | [x] |
 | 4 | [04-port-media-stack.md](./04-port-media-stack.md) | Port `generic-device-plugin`, `plex`, `qbt`, `jackett`, `sonarr`, `radarr`, `kavita` | [x] |
 | 5 | [05-port-sites-and-apps.md](./05-port-sites-and-apps.md) | Port `recipes`, `wedding`, `filebrowser`; run `genks`, `genconfig`, `encrypt`, push | [x] |
-| 6 | [06-cutover-and-bootstrap.md](./06-cutover-and-bootstrap.md) | Final backups, TrueNAS VM backup & ZFS snapshot, wipe/boot Talos 1.14, `talos apply`, restore | [ ] |
+| 6 | [06-cutover-and-bootstrap.md](./06-cutover-and-bootstrap.md) | Final backups, TrueNAS VM backup & ZFS snapshot, wipe/boot Talos 1.14, `talos apply`, restore | [x] |
 | 7 | [07-post-restore-verification-and-pg18.md](./07-post-restore-verification-and-pg18.md) | Verify all apps, switch CNPG to `standalone`, upgrade PostgreSQL `16 → 18`, finalize repo | [ ] |
 
 ---
