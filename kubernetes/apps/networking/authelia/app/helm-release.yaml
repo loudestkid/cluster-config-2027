@@ -44,7 +44,6 @@ spec:
       postgresql:
         enabled: true
         operator:
-          pgVersion: 16 # Pin to PG 16 for standalone cutover; remove next to upgrade to PG 18
           mode: standalone
           cluster:
             instances: 1
