@@ -44,15 +44,11 @@ spec:
       postgresql:
         enabled: true
         operator:
-          pgVersion: 16 # Pin to PG 16 for initial recovery; remove in Session 7 to upgrade to PG 18
-          mode: recovery
+          pgVersion: 16 # Pin to PG 16 for standalone cutover; remove next to upgrade to PG 18
+          mode: standalone
           cluster:
             instances: 1
             singleNode: true
-          recovery:
-            method: object_store
-            credentials: cloudflare
-            revision: "3"
           backups:
             enabled: true
             credentials: cloudflare
