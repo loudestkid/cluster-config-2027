@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - recipes/ks.yaml
   - wedding/ks.yaml
+  - events/ks.yaml
