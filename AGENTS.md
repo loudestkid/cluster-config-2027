@@ -44,7 +44,7 @@ cluster-config-2027/
 │       ├── kube-system/         # cilium, kubelet-csr-approver, metrics-server, node-feature-discovery
 │       ├── networking/          # authelia (+ ReferenceGrant), blocky, cloudflared, envoy-gateway, headlamp, lldap
 │       ├── media/               # jackett, kavita, plex, qbt (qbittorrent-main), radarr, sonarr
-│       ├── sites/               # recipes (grav), wedding (grav)
+│       ├── sites/               # events (grav), recipes (grav), wedding (grav)
 │       ├── other/               # filebrowser, librespeed
 │       ├── observability/       # kube-prometheus-stack
 │       └── system/              # cert-manager, clusterissuer, cnpg-system, generic-device-plugin,
@@ -97,6 +97,20 @@ cluster-config-2027/
   ```
 - Cross-namespace auth requires [kubernetes/apps/networking/authelia/app/reference-grant.yaml](kubernetes/apps/networking/authelia/app/reference-grant.yaml) — add any new protected app's namespace there!
 
+### Exposing External Apps via Cloudflare Tunnel
+When deploying a new app on `envoy-external`, expose it externally in one step using the `cloudflare_cloudflare` MCP server (`execute`) against the remotely-managed `truenas-2023` tunnel (`7c39d6eb-5a0e-44f6-8a86-1c8e48b3ed5f`):
+1. **Add Tunnel Ingress Rule:** `GET` then `PUT /accounts/{account_id}/cfd_tunnel/7c39d6eb-5a0e-44f6-8a86-1c8e48b3ed5f/configurations` — preserve existing `ingress` entries and `warp-routing`, and insert the new rule **before** the catch-all `http_status:404` rule:
+   ```json
+   {
+     "service": "https://envoy-external.envoy-gateway.svc.cluster.local:443",
+     "hostname": "<sub.jewell.one>",
+     "originRequest": { "originServerName": "<sub.jewell.one>" }
+   }
+   ```
+   *(Setting `originServerName` ensures Envoy Gateway's `*.jewell.one` TLS SNI matches.)*
+2. **Add Proxied DNS Record:** `POST /zones/{zone_id}/dns_records` (find `zone_id` via `GET /zones?name=jewell.one`) with `type: "CNAME"`, `name: "<sub.jewell.one>"`, `content: "7c39d6eb-5a0e-44f6-8a86-1c8e48b3ed5f.cfargotunnel.com"`, `proxied: true`, `ttl: 1`.
+3. **Verify:** Run `curl -sI https://<sub.jewell.one>` to confirm end-to-end routing and TLS.
+
 ### CloudNativePG (PostgreSQL 18) & `plugin-barman-cloud`
 - `authelia` and `lldap` use `dependencies.postgresql` (`mode: standalone`, PostgreSQL 18 on Debian Trixie) with `plugin-barman-cloud` (`ObjectStore`) backing up to Cloudflare R2 (`authelia-cnpg-main-r4`, `lldap-cnpg-main-r3`).
 - Offline `helm template` must pass `--kube-version 1.37.0` and API versions:
@@ -104,7 +118,7 @@ cluster-config-2027/
 
 ### Known App-Specific Notes
 - **`qbittorrent-main`:** Namespace requires `pod-security.kubernetes.io/enforce: privileged` (Gluetun `NET_ADMIN`/`NET_RAW`). Gluetun sidecar requires `addons.gluetun.container.resources.excludeExtra: false` so `truecharts.org/tun: 1` is preserved. Currently pinned to `docker.io/qmcgaw/gluetun:v3.40.0` to avoid an upstream `3.41.3` `pprof.New` panic.
-- **`recipes` & `wedding` (`grav`):** `persistence.config.volsync[0].dest.moverSecurityContext` is set to `568:568` so `restic restore` skips `lchown` without `CAP_CHOWN`.
+- **`events`, `recipes` & `wedding` (`grav`):** `persistence.config.volsync[0].dest.moverSecurityContext` is set to `568:568` so `restic restore` skips `lchown` without `CAP_CHOWN`.
 
 ---
 
