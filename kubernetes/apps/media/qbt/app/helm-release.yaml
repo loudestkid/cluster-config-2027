@@ -20,7 +20,7 @@ spec:
     # Temporary override: containerforge/gluetun:3.41.3 panics in pprof.New on startup
     gluetunImage:
       repository: docker.io/qmcgaw/gluetun
-      tag: v3.40.4
+      tag: v3.41.3
       pullPolicy: IfNotPresent
     addons:
       gluetun:
