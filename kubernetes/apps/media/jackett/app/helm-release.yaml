@@ -51,8 +51,12 @@ spec:
               enabled: true
     service:
       main:
-        # Previously LoadBalancer with ${JACKETT_IP} (192.168.1.152) — switched to ClusterIP behind Envoy Gateway
-        type: ClusterIP
+        type: LoadBalancer
+        loadBalancerIP: ${JACKETT_IP}
+        externalTrafficPolicy: Local
+        integrations:
+          metallb:
+            enabled: true
         ports:
           main:
             port: ${JACKETT_PORT}
