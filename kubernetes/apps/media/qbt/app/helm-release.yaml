@@ -111,8 +111,12 @@ spec:
                 - sed 's|/v1/portforward|/v1/openvpn/portforwarded|g' /usr/src/app/main.sh | /bin/sh
     service:
       main:
-        # Previously LoadBalancer with ${QBT_IP} (192.168.1.150) — switched to ClusterIP behind Envoy Gateway
-        type: ClusterIP
+        type: LoadBalancer
+        loadBalancerIP: ${QBT_IP}
+        externalTrafficPolicy: Local
+        integrations:
+          metallb:
+            enabled: true
         ports:
           main:
             port: 10095
