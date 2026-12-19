@@ -77,10 +77,11 @@ spec:
       type: LoadBalancer
       loadBalancerIP: ${HEADLAMP_IP}
 
-    # httpRoute:
-    #   enabled: true
-    #   parentRefs:
-    #     - name: envoy-internal
-    #       namespace: envoy-gateway
-    #   hostnames:
-    #     - headlamp.${DOMAIN_0}
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: envoy-gateway
+          sectionName: https
+      hostnames:
+        - headlamp.${DOMAIN_0}
