@@ -44,7 +44,7 @@ cluster-config-2027/
 │       ├── kube-system/         # cilium, kubelet-csr-approver, metrics-server, node-feature-discovery
 │       ├── networking/          # authelia (+ ReferenceGrant), blocky, cloudflared, envoy-gateway, headlamp, lldap
 │       ├── media/               # jackett, kavita, plex, qbt (qbittorrent-main), radarr, sonarr
-│       ├── sites/               # andrew (grav), events (grav), recipes (grav), wedding (grav)
+│       ├── sites/               # andrew (grav), events (grav), madison (grav), recipes (grav), wedding (grav)
 │       ├── other/               # filebrowser, librespeed
 │       ├── observability/       # kube-prometheus-stack
 │       └── system/              # cert-manager, clusterissuer, cnpg-system, generic-device-plugin,
@@ -118,7 +118,7 @@ When deploying a new app on `envoy-external`, expose it externally in one step u
 
 ### Known App-Specific Notes
 - **`qbittorrent-main`:** Namespace requires `pod-security.kubernetes.io/enforce: privileged` (Gluetun `NET_ADMIN`/`NET_RAW`). Gluetun sidecar requires `addons.gluetun.container.resources.excludeExtra: false` so `truecharts.org/tun: 1` is preserved. Currently pinned to `docker.io/qmcgaw/gluetun:v3.40.0` to avoid an upstream `3.41.3` `pprof.New` panic.
-- **`andrew`, `events`, `recipes` & `wedding` (`grav`):** `persistence.config.volsync[0].dest.moverSecurityContext` is set to `568:568` so `restic restore` skips `lchown` without `CAP_CHOWN`.
+- **`andrew`, `events`, `madison`, `recipes` & `wedding` (`grav`):** `persistence.config.volsync[0].dest.moverSecurityContext` is set to `568:568` so `restic restore` skips `lchown` without `CAP_CHOWN`.
 
 ---
 
