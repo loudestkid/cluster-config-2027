@@ -19,6 +19,7 @@ spec:
 
     config:
       watchPlugins: true
+      unsafeUseServiceAccountToken: true
     pluginsManager:
       enabled: true
       configContent: |
