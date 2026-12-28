@@ -4,3 +4,4 @@ resources:
   - recipes/ks.yaml
   - wedding/ks.yaml
   - events/ks.yaml
+  - andrew/ks.yaml
