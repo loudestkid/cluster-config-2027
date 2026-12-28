@@ -33,6 +33,24 @@ spec:
         gatewayNamespace: envoy-gateway
         hostnames:
           - ${ANDREW_DNS_PREFIX}${DOMAIN_0}
+      admin:
+        enabled: true
+        primary: false
+        gateway: envoy-external
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - ${ANDREW_DNS_PREFIX}${DOMAIN_0}
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /admin
+        integrations:
+          envoy:
+            enabled: true
+            auth:
+              type: authelia
+              internalHost: authelia.authelia.svc.cluster.local:9091
     persistence:
       config:
         volsync:

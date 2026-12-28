@@ -29,6 +29,12 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: wedding
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: andrew
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: events
   to:
     - group: ""
       kind: Service
