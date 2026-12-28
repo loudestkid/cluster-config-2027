@@ -23,6 +23,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: radarr
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: headlamp
   to:
     - group: ""
       kind: Service
