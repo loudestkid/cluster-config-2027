@@ -8,9 +8,9 @@ This file serves as the persistent project manual for AI coding assistants (Anti
 
 - **Repository Role:** This repository (`cluster-config-2027`) manages the GitOps deployment for Andrew's Kubernetes cluster on TrueNAS SCALE (`192.168.1.80`, VM `talos`, ZVOL `main/talos-zvol`).
 - **Platform Stack:**
-  - **ClusterTool:** `5.0.0`
-  - **Talos Linux:** `v1.14.7` (single-node `control-1` at `192.168.1.81`)
-  - **Kubernetes:** `v1.37.3` (CNI: Cilium, LoadBalancer: MetalLB, Storage: Longhorn `/var/mnt/longhorn`, Backups: VolSync → Cloudflare R2)
+  - **ClusterTool:** `5.2.0`
+  - **Talos Linux:** `v1.15.0` (single-node `control-1` at `192.168.1.81`)
+  - **Kubernetes:** `v1.37.4` (CNI: Cilium, LoadBalancer: MetalLB, Storage: Longhorn `/var/mnt/longhorn`, Backups: VolSync → Cloudflare R2)
   - **Ingress / Gateway:** **Envoy Gateway** (`envoy-external` `192.168.1.222`, `envoy-internal` `192.168.1.221`) with Gateway API (`HTTPRoute`, `SecurityPolicy`, `ReferenceGrant`) and wildcard Let's Encrypt TLS (`domain-0-wildcard`).
   - **Auth / Identity:** `authelia` + `lldap` backed by **CloudNativePG (PostgreSQL 18)** + `plugin-barman-cloud` → Cloudflare R2.
   - **GitOps Engine:** **Flux v2** (`flux-operator` / `flux-instance`, `helm.toolkit.fluxcd.io/v2`, `kustomize.toolkit.fluxcd.io/v1`).
@@ -29,7 +29,7 @@ This file serves as the persistent project manual for AI coding assistants (Anti
 ```
 cluster-config-2027/
 ├── talos/
-│   ├── clustertool.yaml         # ClusterTool 5.0.0 cluster config, versions, bootstrap steps
+│   ├── clustertool.yaml         # ClusterTool 5.x cluster config, versions, bootstrap steps
 │   ├── patches/                 # Talos machine/node patches (all/, controlplane/, nodes/control-1/)
 │   ├── secrets.sops.yaml        # SOPS-encrypted Talos cluster secrets
 │   ├── truenas-vm-backup.json   # Redacted TrueNAS SCALE VM & ZFS pool backup snapshot
@@ -57,7 +57,7 @@ cluster-config-2027/
 ├── .agents/skills/              # In-repo agent skills (major-upgrade-investigator, truenas-vm-backup)
 ├── .claude/skills/              # Symlinks to .agents/skills/ for Claude Code
 ├── AGENTS.md                    # Persistent workspace guide (symlinked as GEMINI.md & CLAUDE.md)
-├── clustertool                  # Local ClusterTool 5.0.0 binary (gitignored)
+├── clustertool                  # Local ClusterTool 5.2.0 binary symlink
 └── age.agekey                   # SOPS age private key (gitignored; backed up externally)
 ```
 
@@ -124,7 +124,7 @@ When deploying a new app on `envoy-external`, expose it externally in one step u
 
 ## 4. Key CLI Commands
 
-### ClusterTool 5.0.0 & Secrets
+### ClusterTool & Secrets
 - **Never** commit decrypted `.sops.yaml` files or print secret values.
 - Edit secrets in `kubernetes/config/cluster-secrets.sops.yaml`:
   ```bash
